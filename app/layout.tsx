@@ -9,8 +9,8 @@ import Providers from '@/components/Providers'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Construction Feedback Dashboard',
-  description: 'Collect and analyze client feedback for construction projects - Residential, Commercial, Industrial',
+  title: 'Vizbana',
+  description: 'Vizbana - Collect and analyze client feedback for construction projects - Residential, Commercial, Industrial',
 }
 
 export default function RootLayout({

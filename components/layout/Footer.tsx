@@ -6,7 +6,7 @@ export default function Footer() {
       <div className="container mx-auto px-4 py-6">
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <div className="text-sm text-gray-600 dark:text-gray-400">
-            © {new Date().getFullYear()} Mahsa Khakpour. All rights reserved.
+            © {new Date().getFullYear()} Vizbana · Mahsa Khakpour. All rights reserved.
           </div>
           
           <div className="flex gap-4">
