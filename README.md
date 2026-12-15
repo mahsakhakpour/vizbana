@@ -26,4 +26,4 @@ https://github.com/mahsakhakpour/vizbana-case-study
 
 **Mahsa Khakpour**
 
-© 2025 Mahsa Khakpour. All rights reserved.
+© 2025-2026 Mahsa Khakpour. All rights reserved.
