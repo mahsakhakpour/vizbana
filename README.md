@@ -16,7 +16,7 @@ Vizbana is a construction client feedback dashboard. Clients share feedback on t
 
 ## Live Demo
 
-https://construction-feedback-app.vercel.app/
+https://vizbana.vercel.app
 
 ## Case Study
 
