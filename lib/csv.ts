@@ -16,19 +16,13 @@ function textCell(value: string): string {
   return text
 }
 
-function numberCell(value: number | undefined): string {
-  return typeof value === 'number' && Number.isFinite(value) ? value.toFixed(5) : ''
-}
-
 export function surveysToCsv(surveys: Survey[]): string {
-  const header = ['Client name', 'Project type', 'Project location', 'Latitude', 'Longitude', 'Submitted at']
+  const header = ['Client name', 'Project type', 'Project location', 'Submitted at']
 
   const rows = surveys.map(survey => [
     textCell(survey.name),
     textCell(projectTypeLabels[survey.course] ?? survey.course),
     textCell(survey.address || ''),
-    numberCell(survey.lat),
-    numberCell(survey.lng),
     textCell(format(new Date(survey.timestamp), 'MMM d, yyyy h:mm a')),
   ])
 
