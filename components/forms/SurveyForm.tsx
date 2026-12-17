@@ -69,7 +69,7 @@ export default function SurveyForm() {
           <label className="block text-sm font-medium mb-2">Client Name</label>
           <Input
             {...register('name', { required: 'Client name is required' })}
-            placeholder="e.g., ABC Construction"
+            placeholder="e.g., Cedarline Properties"
           />
           {errors.name && (
             <p className="mt-1 text-sm text-red-500">{errors.name.message}</p>
