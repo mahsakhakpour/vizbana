@@ -6,14 +6,12 @@ import { Card, CardContent } from '@/components/ui/Card'
 import { Survey } from '@/types'
 import { formatDate } from '@/lib/utils'
 import ExportButton from '@/components/ExportButton'
+import { db } from '@/lib/db'
 
 export default function SurveysPage() {
   const { data: surveys, isLoading } = useQuery<Survey[]>({
     queryKey: ['surveys'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys')
-      return res.json()
-    },
+    queryFn: () => db.getSurveys(),
   })
 
   const getProjectColor = (project: string) => {

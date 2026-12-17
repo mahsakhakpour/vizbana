@@ -1,62 +1,72 @@
-// Local storage mock database for demo
+// Browser-only store for the demo: each visitor's responses live in their own
+// localStorage. When storage is empty, it is filled with made-up sample data.
 import { Survey, SurveyStats } from '@/types'
+import { demoSurveys } from '@/lib/demoData'
 
-let surveys: Survey[] = []
+const STORAGE_KEY = 'vizbana-surveys'
 
-// Load initial data from localStorage if available
-if (typeof window !== 'undefined') {
-  const stored = localStorage.getItem('surveys')
-  if (stored) {
-    surveys = JSON.parse(stored)
-  } else {
-    // Empty initial data - no hardcoded addresses
-    surveys = []
-    localStorage.setItem('surveys', JSON.stringify(surveys))
+function save(surveys: Survey[]) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(surveys))
+}
+
+function load(): Survey[] {
+  if (typeof window === 'undefined') return []
+
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY)
+    if (stored) {
+      const parsed = JSON.parse(stored)
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed
+    }
+  } catch {
+    // Unreadable data falls through to the demo data below
   }
+
+  const seeded = demoSurveys.map(survey => ({ ...survey }))
+  save(seeded)
+  return seeded
 }
 
 export const db = {
-  getSurveys: () => {
-    return [...surveys].reverse()
-  },
-  
-  addSurvey: (survey: Omit<Survey, 'id' | 'timestamp'>) => {
-    const isDuplicate = surveys.some(
-      existing => existing.name.toLowerCase() === survey.name.toLowerCase()
+  // Newest first
+  getSurveys: (): Survey[] => {
+    return [...load()].sort(
+      (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
     )
-    
+  },
+
+  addSurvey: (survey: Omit<Survey, 'id' | 'timestamp'>): Survey => {
+    const surveys = load()
+    const isDuplicate = surveys.some(
+      existing => existing.name.trim().toLowerCase() === survey.name.trim().toLowerCase()
+    )
+
     if (isDuplicate) {
-      throw new Error('DUPLICATE_NAME')
+      throw new Error('This name has already been submitted. Each user can only vote once.')
     }
-    
+
     const newSurvey: Survey = {
       ...survey,
+      name: survey.name.trim(),
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
     }
-    surveys.push(newSurvey)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('surveys', JSON.stringify(surveys))
-    }
+    save([...surveys, newSurvey])
     return newSurvey
   },
-  
+
   getStats: (): SurveyStats => {
-    let residential = 0
-    let commercial = 0
-    let industrial = 0
-    
-    surveys.forEach(survey => {
-      if (survey.course === 'residential') residential++
-      if (survey.course === 'commercial') commercial++
-      if (survey.course === 'industrial') industrial++
-    })
-    
+    const surveys = load()
     return {
-      residential: residential,
-      commercial: commercial,
-      industrial: industrial,
+      residential: surveys.filter(s => s.course === 'residential').length,
+      commercial: surveys.filter(s => s.course === 'commercial').length,
+      industrial: surveys.filter(s => s.course === 'industrial').length,
       total: surveys.length,
     }
+  },
+
+  // Replace everything with the original sample responses
+  resetDemoData: () => {
+    save(demoSurveys.map(survey => ({ ...survey })))
   },
 }

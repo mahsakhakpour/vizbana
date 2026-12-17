@@ -1,6 +1,7 @@
 'use client'
 
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { db } from '@/lib/db'
 import { motion } from 'framer-motion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import PieChart from '@/components/charts/PieChart'
@@ -25,21 +26,23 @@ const ProjectDistributionMap = dynamic<{ locations: any[] }>(
 
 export default function DashboardPage() {
   const [isClient, setIsClient] = useState(false)
+  const queryClient = useQueryClient()
   const { data: stats, isLoading } = useQuery<SurveyStats>({
     queryKey: ['stats'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys?stats=true')
-      return res.json()
-    },
+    queryFn: () => db.getStats(),
   })
 
   const { data: surveys } = useQuery<Survey[]>({
     queryKey: ['surveys'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys')
-      return res.json()
-    },
+    queryFn: () => db.getSurveys(),
   })
+
+  const handleResetDemo = () => {
+    if (!window.confirm('Replace all responses in this browser with the original demo data?')) return
+    db.resetDemoData()
+    queryClient.invalidateQueries({ queryKey: ['surveys'] })
+    queryClient.invalidateQueries({ queryKey: ['stats'] })
+  }
 
   useEffect(() => {
     setIsClient(true)
@@ -84,6 +87,19 @@ export default function DashboardPage() {
         </div>
         <ExportButton />
       </motion.div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p>
+          <span className="font-semibold">Demo with made-up data.</span>{' '}
+          Responses you submit are saved only in this browser.
+        </p>
+        <button
+          onClick={handleResetDemo}
+          className="rounded-md border border-amber-300 bg-white px-3 py-1.5 font-medium text-amber-900 transition hover:bg-amber-100 dark:border-amber-700 dark:bg-transparent dark:text-amber-200 dark:hover:bg-amber-900"
+        >
+          Reset demo data
+        </button>
+      </div>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
         {statsCards.map((card, index) => (
@@ -211,7 +227,7 @@ export default function DashboardPage() {
                   </div>
                   <div className="p-4 bg-purple-50 dark:bg-purple-950 rounded-lg">
                     <p className="text-sm text-purple-600 dark:text-purple-400">Locations Mapped</p>
-                    <p className="text-2xl font-bold mt-1">{locations.length} cities</p>
+                    <p className="text-2xl font-bold mt-1">{locations.length} locations</p>
                   </div>
                 </div>
               ) : (
