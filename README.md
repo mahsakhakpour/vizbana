@@ -16,14 +16,17 @@ Vizbana is a construction client feedback dashboard. Clients share feedback on t
 
 ## Live Demo
 
-https://vizbana.vercel.app
+[https://vizbana.mahsa.website](https://vizbana.mahsa.website)
 
 ## Case Study
 
-https://github.com/mahsakhakpour/vizbana-case-study
+- [Read the UX case study (PDF)](docs/Vizbana_Case_Study.pdf)
+- [Project page on my portfolio](https://www.mahsa.website/projects/vizbana)
 
 ## Author
 
 **Mahsa Khakpour**
 
-© 2025-2026 Mahsa Khakpour. All rights reserved.
+---
+
+© Mahsa Khakpour. All rights reserved. No part of this code, its designs, case study or other materials may be copied or used without my written permission.
