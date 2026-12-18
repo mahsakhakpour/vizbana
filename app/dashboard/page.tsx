@@ -7,22 +7,17 @@ import PieChart from '@/components/charts/PieChart'
 import { SurveyStats, Survey } from '@/types'
 import { Users, BarChart3, PieChart as PieChartIcon } from 'lucide-react'
 import ExportButton from '@/components/ExportButton'
+import { db } from '@/lib/db'
 
 export default function DashboardPage() {
   const { data: stats, isLoading } = useQuery<SurveyStats>({
     queryKey: ['stats'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys?stats=true')
-      return res.json()
-    },
+    queryFn: () => db.getStats(),
   })
 
   const { data: surveys } = useQuery<Survey[]>({
     queryKey: ['surveys'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys')
-      return res.json()
-    },
+    queryFn: () => db.getSurveys(),
   })
 
   const statsCards = [

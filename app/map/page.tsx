@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Card, CardContent } from '@/components/ui/Card'
 import { Survey } from '@/types'
+import { db } from '@/lib/db'
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 
@@ -25,10 +26,7 @@ export default function MapPage() {
 
   const { data: surveys } = useQuery<Survey[]>({
     queryKey: ['surveys'],
-    queryFn: async () => {
-      const res = await fetch('/api/surveys')
-      return res.json()
-    },
+    queryFn: () => db.getSurveys(),
   })
 
   useEffect(() => {

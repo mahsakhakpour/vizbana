@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { db } from '@/lib/db'
+import { surveysToCsv } from '@/lib/csv'
 
 export default function ExportButton() {
   const [isExporting, setIsExporting] = useState(false)
@@ -8,13 +10,13 @@ export default function ExportButton() {
   const handleExport = async () => {
     setIsExporting(true)
     try {
-      const response = await fetch('/api/surveys/export')
+      const surveys = db.getSurveys()
       
-      if (!response.ok) {
+      if (surveys.length === 0) {
         throw new Error('Export failed')
       }
       
-      const blob = await response.blob()
+      const blob = new Blob([surveysToCsv(surveys)], { type: 'text/csv;charset=utf-8' })
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url

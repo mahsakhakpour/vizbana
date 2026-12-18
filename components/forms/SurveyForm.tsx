@@ -8,6 +8,7 @@ import Button from '@/components/ui/Button'
 import Input from '@/components/ui/Input'
 import { SurveyFormData } from '@/types'
 import { geocodeAddress } from '@/lib/geocode'
+import { db } from '@/lib/db'
 
 const projectTypes = [
   { value: 'residential', label: 'Residential Construction', color: 'bg-blue-500' },
@@ -40,18 +41,14 @@ export default function SurveyForm() {
         lng: coords.lng
       }
       
-      const res = await fetch('/api/surveys', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-      
-      if (!res.ok) {
-        const error = await res.json()
-        throw new Error(error.error || 'Submission failed')
+      try {
+        return db.addSurvey(payload)
+      } catch (error: any) {
+        if (error.message === 'DUPLICATE_NAME') {
+          throw new Error('This name has already been submitted. Each user can only vote once.')
+        }
+        throw new Error('Submission failed')
       }
-      
-      return res.json()
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['surveys'] })

@@ -1,26 +1,36 @@
 // Local storage mock database for demo
 import { Survey, SurveyStats } from '@/types'
 
-let surveys: Survey[] = []
+// In the browser, responses are saved in this visitor's localStorage, so every
+// new visitor starts empty. On the server (API routes) they stay in memory.
+let serverSurveys: Survey[] = []
 
-// Load initial data from localStorage if available
-if (typeof window !== 'undefined') {
-  const stored = localStorage.getItem('surveys')
-  if (stored) {
-    surveys = JSON.parse(stored)
+function load(): Survey[] {
+  if (typeof window === 'undefined') return serverSurveys
+  try {
+    const stored = localStorage.getItem('surveys')
+    const parsed = stored ? JSON.parse(stored) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function save(surveys: Survey[]) {
+  if (typeof window === 'undefined') {
+    serverSurveys = surveys
   } else {
-    // Empty initial data - no hardcoded addresses
-    surveys = []
     localStorage.setItem('surveys', JSON.stringify(surveys))
   }
 }
 
 export const db = {
   getSurveys: () => {
-    return [...surveys].reverse()
+    return [...load()].reverse()
   },
   
   addSurvey: (survey: Omit<Survey, 'id' | 'timestamp'>) => {
+    const surveys = load()
     const isDuplicate = surveys.some(
       existing => existing.name.toLowerCase() === survey.name.toLowerCase()
     )
@@ -34,14 +44,12 @@ export const db = {
       id: Date.now().toString(),
       timestamp: new Date().toISOString(),
     }
-    surveys.push(newSurvey)
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('surveys', JSON.stringify(surveys))
-    }
+    save([...surveys, newSurvey])
     return newSurvey
   },
   
   getStats: (): SurveyStats => {
+    const surveys = load()
     let residential = 0
     let commercial = 0
     let industrial = 0
