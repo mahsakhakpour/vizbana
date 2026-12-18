@@ -7,12 +7,14 @@ import SurveyForm from '@/components/forms/SurveyForm'
 import PieChart from '@/components/charts/PieChart'
 import { SurveyStats } from '@/types'
 import ExportButton from '@/components/ExportButton'
-import { db } from '@/lib/db'
 
 export default function HomePage() {
   const { data: stats, isLoading } = useQuery<SurveyStats>({
     queryKey: ['stats'],
-    queryFn: () => db.getStats(),
+    queryFn: async () => {
+      const res = await fetch('/api/surveys?stats=true')
+      return res.json()
+    },
   })
 
   return (

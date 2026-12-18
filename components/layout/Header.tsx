@@ -3,12 +3,13 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { BarChart3, Home, Users } from 'lucide-react'
+import { BarChart3, Home, MapPin, Users } from 'lucide-react'
 
 const navigation = [
   { name: 'Home', href: '/', icon: Home },
   { name: 'Surveys', href: '/surveys', icon: Users },
   { name: 'Dashboard', href: '/dashboard', icon: BarChart3 },
+  { name: 'Map', href: '/map', icon: MapPin },
 ]
 
 export default function Header() {

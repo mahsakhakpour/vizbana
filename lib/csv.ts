@@ -1,5 +1,20 @@
-import { format } from 'date-fns'
 import { Survey } from '@/types'
+
+// The server runs on UTC, so show times in Vancouver time, e.g. "Dec 14, 2026 11:00 AM"
+const dateParts = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Vancouver',
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  hour12: true,
+})
+
+function readableDate(timestamp: string): string {
+  const p = Object.fromEntries(dateParts.formatToParts(new Date(timestamp)).map(x => [x.type, x.value]))
+  return `${p.month} ${p.day}, ${p.year} ${p.hour}:${p.minute} ${p.dayPeriod}`
+}
 
 const projectTypeLabels: Record<Survey['course'], string> = {
   residential: 'Residential',
@@ -23,7 +38,7 @@ export function surveysToCsv(surveys: Survey[]): string {
     textCell(survey.name),
     textCell(projectTypeLabels[survey.course] ?? survey.course),
     textCell(survey.address || ''),
-    textCell(format(new Date(survey.timestamp), 'MMM d, yyyy h:mm a')),
+    textCell(readableDate(survey.timestamp)),
   ])
 
   // CRLF line endings and a BOM so Excel reads it correctly
