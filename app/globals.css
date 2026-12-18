@@ -29,6 +29,11 @@
   --color-red-500: #ef4444;
 }
 
+/* Scale the whole app to 80% (12.8px with the default 16px browser font) */
+html {
+  font-size: 80%;
+}
+
 body {
   background-color: var(--color-white);
   color: var(--color-gray-900);

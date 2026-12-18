@@ -5,7 +5,7 @@ import { motion } from 'framer-motion'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import PieChart from '@/components/charts/PieChart'
 import { SurveyStats, Survey } from '@/types'
-import { Users, BarChart3, PieChart as PieChartIcon } from 'lucide-react'
+import { BarChart3, PieChart as PieChartIcon } from 'lucide-react'
 import ExportButton from '@/components/ExportButton'
 import { db } from '@/lib/db'
 
@@ -21,7 +21,6 @@ export default function DashboardPage() {
   })
 
   const statsCards = [
-    { title: 'Total Clients', value: stats?.total || 0, icon: Users, color: 'bg-blue-500' },
     { title: 'Residential Projects', value: stats?.residential || 0, icon: BarChart3, color: 'bg-blue-500' },
     { title: 'Commercial Projects', value: stats?.commercial || 0, icon: BarChart3, color: 'bg-green-500' },
     { title: 'Industrial Projects', value: stats?.industrial || 0, icon: BarChart3, color: 'bg-yellow-500' },
@@ -51,7 +50,7 @@ export default function DashboardPage() {
         <ExportButton />
       </motion.div>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-6 md:grid-cols-3">
         {statsCards.map((card, index) => (
           <motion.div
             key={card.title}
